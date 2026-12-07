@@ -1,0 +1,87 @@
+# TraceWeaver
+
+> This is an AI-assisted portfolio project. Implemented capabilities and planned work are identified separately below.
+
+**A local-first observability and evaluation toolkit for AI-agent execution traces.**
+
+TraceWeaver ingests JSONL span data, groups spans into traces, and produces a compact health report covering latency, failures, slow operations, and tool-call reliability. It is designed to make agent behavior measurable without requiring a hosted observability account.
+
+> **Status:** Early alpha. The first release analyzes normalized span JSONL and a small OpenTelemetry-compatible subset. It does not instrument agents or infer semantic correctness by itself.
+
+## Why this exists
+
+Agent applications are difficult to debug because a single user request can cross model calls, retrieval, tools, retries, and external services. A final answer alone hides where latency or failure occurred. TraceWeaver turns execution spans into inspectable evidence that can support debugging and evaluation.
+
+## Features
+
+- Read one JSON span per line, including normalized and OpenTelemetry-style timestamp fields.
+- Group spans into traces and calculate end-to-end trace latency.
+- Report p50/p95 trace latency, error rate, tool failure rate, and slow spans.
+- Recognize tool spans by kind or common tool-name attributes.
+- Emit Markdown reports or machine-readable JSON.
+- Run locally with no runtime dependencies.
+
+## Install
+
+Requires Python 3.11+.
+
+```bash
+git clone https://github.com/srikarreddy-dev/traceweaver.git
+cd traceweaver
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+```
+
+## Input format
+
+One span per line:
+
+```json
+{"trace_id":"trace-01","span_id":"span-01","name":"agent.run","start_ns":1000000000,"end_ns":1500000000,"status":"ok","kind":"internal","attributes":{}}
+{"trace_id":"trace-01","span_id":"span-02","parent_span_id":"span-01","name":"web_search","start_ns":1100000000,"end_ns":1400000000,"status":"error","kind":"tool","attributes":{"tool.name":"web_search"}}
+```
+
+`start_time_unix_nano` and `end_time_unix_nano` are accepted as aliases for `start_ns` and `end_ns`.
+
+## Analyze
+
+```bash
+traceweaver examples/agent-traces.jsonl --slow-ms 400
+traceweaver samples/agent-traces.jsonl --format json --output report.json
+```
+
+## Metrics and interpretation
+
+- **Trace latency:** maximum end timestamp minus minimum start timestamp within a trace.
+- **Error rate:** failed spans divided by all spans.
+- **Tool failure rate:** failed tool-like spans divided by all tool-like spans.
+- **p50/p95:** nearest-rank percentiles over trace latency values.
+- **Slow spans:** spans whose duration meets or exceeds `--slow-ms`.
+
+These metrics are descriptive. They do not prove that an agent's answer is correct, safe, or useful. Evaluation datasets and task-specific graders are a planned extension.
+
+## Roadmap
+
+- [x] JSONL ingestion and normalized span model
+- [x] Trace grouping and latency/error aggregation
+- [x] Slow-span and tool-failure reports
+- [x] Markdown and JSON output
+- [ ] OTLP HTTP receiver and OpenTelemetry SDK examples
+- [ ] Agent framework adapters (LangGraph and OpenAI Agents SDK)
+- [ ] Prompt/tool-call cost attribution
+- [ ] Dataset-based task success and regression evaluation
+- [ ] Trace comparison across model or prompt versions
+- [ ] Interactive trace timeline UI
+
+## Development
+
+```bash
+python -m pip install pytest ruff
+pytest
+ruff check .
+```
+
+## License
+
+MIT. See [LICENSE](LICENSE).

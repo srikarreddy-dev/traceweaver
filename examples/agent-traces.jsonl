@@ -1,0 +1,5 @@
+{"trace_id":"trace-001","span_id":"root-001","name":"agent.request","start_ns":1000000000,"end_ns":1850000000,"status":"ok","kind":"internal","attributes":{"agent.name":"invoice-assistant","model":"example-model"}}
+{"trace_id":"trace-001","span_id":"tool-001","parent_span_id":"root-001","name":"crm.lookup_invoice","start_ns":1100000000,"end_ns":1450000000,"status":"ok","kind":"tool","attributes":{"gen_ai.tool.name":"lookup_invoice"}}
+{"trace_id":"trace-001","span_id":"model-001","parent_span_id":"root-001","name":"model.generate","start_ns":1500000000,"end_ns":1800000000,"status":"ok","kind":"client","attributes":{"model":"example-model"}}
+{"trace_id":"trace-002","span_id":"root-002","name":"agent.request","start_ns":2000000000,"end_ns":3300000000,"status":"error","kind":"internal","attributes":{"agent.name":"invoice-assistant"}}
+{"trace_id":"trace-002","span_id":"tool-002","parent_span_id":"root-002","name":"crm.lookup_invoice","start_ns":2100000000,"end_ns":3150000000,"status":"error","kind":"tool","attributes":{"gen_ai.tool.name":"lookup_invoice","error.type":"timeout"}}
