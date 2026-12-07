@@ -25,7 +25,7 @@ class Span:
         return self.status.lower() in {"error", "failed", "failure"}
 
     @classmethod
-    def from_dict(cls, raw: dict[str, Any]) -> "Span":
+    def from_dict(cls, raw: dict[str, Any]) -> Span:
         start = raw.get("start_ns", raw.get("start_time_unix_nano"))
         end = raw.get("end_ns", raw.get("end_time_unix_nano"))
         if start is None or end is None:

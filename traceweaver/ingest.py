@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
 from collections.abc import Iterator
+from pathlib import Path
 
 from .models import Span
 
@@ -17,7 +17,7 @@ def read_jsonl(path: str | Path) -> Iterator[Span]:
             try:
                 raw = json.loads(line)
                 if not isinstance(raw, dict):
-                    raise ValueError("each JSONL record must be an object")
+                    raise TypeError("each JSONL record must be an object")
                 yield Span.from_dict(raw)
             except (json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
                 raise ValueError(f"invalid span on line {line_number}: {error}") from error
