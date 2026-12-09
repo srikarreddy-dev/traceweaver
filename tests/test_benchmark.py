@@ -1,5 +1,3 @@
-import json
-
 import pytest
 
 from traceweaver.benchmark import run_benchmark, synthetic_spans
