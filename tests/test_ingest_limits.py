@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-import traceweaver.ingest as ingest
+from traceweaver import ingest
 
 
 def record(identity="s"):
