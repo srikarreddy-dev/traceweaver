@@ -12,6 +12,8 @@ TraceWeaver captures and analyzes execution spans from agent systems, estimates 
 
 ## Interactive portfolio demo
 
+[Open the verified public static demo](https://traceweaver-demo.vercel.app/). The site is a synthetic snapshot, not a hosted trace collector.
+
 [Engineering case study and reproducible demo](docs/case-study.md). Build the static site with `python scripts/build_demo.py --output demo-output --spans 50000` after installation. The [Portfolio demo workflow](https://github.com/srikarreddy-dev/traceweaver/actions/workflows/demo.yml) generates measured benchmark evidence and verifies the browser interface.
 
 ## What it does
