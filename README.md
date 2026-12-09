@@ -6,7 +6,7 @@
 
 TraceWeaver ingests JSONL span data, groups spans into traces, and produces a compact health report covering latency, failures, slow operations, and tool-call reliability. It is designed to make agent behavior measurable without requiring a hosted observability account.
 
-> **Status:** v0.2.0 alpha. Normalized JSONL analysis plus a local OTLP/HTTP receiver for JSON and optional protobuf exports. It does not infer semantic correctness or automatically instrument frameworks.
+> **Status:** v0.7.0 alpha. Normalized JSONL analysis plus a local OTLP/HTTP receiver for JSON and optional protobuf exports. Optional local framework adapters capture selected execution metadata. It does not infer semantic correctness.
 
 ## Why this exists
 
@@ -44,6 +44,28 @@ python examples/otel_demo.py
 
 Stop the receiver with Ctrl+C and analyze the resulting capture using `traceweaver capture.jsonl`. See [receiver contract and safety boundaries](docs/otlp.md). The example uses synthetic spans; no model API or credentials are needed.
 
+## Framework adapters
+
+See [LangGraph and OpenAI Agents SDK examples](docs/frameworks.md) for offline capture.
+
+## Cost analytics
+
+Use [offline token and cost attribution](docs/cost.md) with a user-supplied pricing table. Synthetic prices are examples only.
+
+## Evaluation
+
+See [dataset-based offline evaluation](docs/evaluation.md) and synthetic examples. No API keys required.
+
+## Regression gates
+
+Use [baseline/candidate comparisons](docs/regression.md) to catch per-case regressions, aggregate pass-rate drops and optional p95 latency changes.
+
+## Trace explorer
+
+Generate an [interactive offline timeline](docs/timeline.md) with `traceweaver examples/agent-traces.jsonl --format html --output timeline.html`. Open the file locally; no external services required.
+
+See [CHANGELOG](CHANGELOG.md) for version milestones.
+
 ## Input format
 
 One span per line:
@@ -70,7 +92,7 @@ traceweaver examples/agent-traces.jsonl --format json --output report.json
 - **p50/p95:** nearest-rank percentiles over trace latency values.
 - **Slow spans:** spans whose duration meets or exceeds `--slow-ms`.
 
-These metrics are descriptive. They do not prove that an agent's answer is correct, safe, or useful. Evaluation datasets and task-specific graders are a planned extension.
+These metrics are descriptive. They do not prove that an agent's answer is correct, safe, or useful. Offline task-specific graders are available; semantic judging is outside their scope.
 
 ## Roadmap
 
@@ -79,16 +101,18 @@ These metrics are descriptive. They do not prove that an agent's answer is corre
 - [x] Slow-span and tool-failure reports
 - [x] Markdown and JSON output
 - [x] Local OTLP HTTP receiver and OpenTelemetry SDK example
-- [ ] Agent framework adapters (LangGraph and OpenAI Agents SDK)
-- [ ] Prompt/tool-call cost attribution
-- [ ] Dataset-based task success and regression evaluation
-- [ ] Trace comparison across model or prompt versions
-- [ ] Interactive trace timeline UI
+- [x] Agent framework adapters (LangGraph and OpenAI Agents SDK)
+- [x] Explicit token usage and estimated model cost attribution
+- [x] Dataset-based deterministic task evaluation
+- [x] Evaluation regression gates and descriptive trace comparisons
+- [x] Interactive offline HTML trace timeline
+- [ ] Persistent storage and indexed trace search
+- [ ] Reliability benchmarks and stable portfolio release
 
 ## Development
 
 ```bash
-python -m pip install -e ".[dev,otel]"
+python -m pip install -e ".[dev,otel,frameworks]"
 pytest
 ruff check .
 ```

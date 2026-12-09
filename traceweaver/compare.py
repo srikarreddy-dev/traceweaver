@@ -1,0 +1,110 @@
+"""Compare two offline evaluation runs with explicit regression gates."""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import re
+from pathlib import Path
+
+from .analyze import analyze_spans
+from .evaluation import GRADERS, _index, read_document
+from .ingest import read_jsonl
+
+
+def _validated(report):
+    if report.get("schema_version") != 1:
+        raise ValueError("unsupported evaluation report schema")
+    digest = report.get("dataset_sha256")
+    if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise ValueError("invalid dataset fingerprint")
+    rows = _index(report["cases"], "id")
+    if not rows:
+        raise ValueError("evaluation report has no cases")
+    for row in rows.values():
+        if row["status"] not in {"pass", "fail", "missing"} or row["grader"] not in GRADERS:
+            raise ValueError("invalid evaluation row")
+        if row["score"] != int(row["status"] == "pass"):
+            raise ValueError("inconsistent case score")
+    return rows
+
+
+def compare(baseline, candidate, max_regressions=0, max_drop=0.0):
+    if max_regressions < 0 or not math.isfinite(max_drop) or not 0 <= max_drop <= 1:
+        raise ValueError("invalid regression thresholds")
+    left, right = _validated(baseline), _validated(candidate)
+    if baseline["dataset_sha256"] != candidate["dataset_sha256"] or set(left) != set(right):
+        raise ValueError("reports must use the same grading contract and case IDs")
+    regressions, improvements, changes = [], [], []
+    for key in sorted(left):
+        before, after = left[key], right[key]
+        if before["grader"] != after["grader"]:
+            raise ValueError("grader changed for an existing case")
+        if before["status"] != after["status"]:
+            changes.append({"id": key, "before": before["status"], "after": after["status"]})
+        if before["status"] == "pass" and after["status"] != "pass":
+            regressions.append(key)
+        if before["status"] != "pass" and after["status"] == "pass":
+            improvements.append(key)
+    left_rate = sum(row["status"] == "pass" for row in left.values()) / len(left)
+    right_rate = sum(row["status"] == "pass" for row in right.values()) / len(right)
+    delta = right_rate - left_rate
+    return {"schema_version": 1, "dataset_sha256": baseline["dataset_sha256"],
+            "baseline": {"label": baseline["label"], "pass_rate": left_rate},
+            "candidate": {"label": candidate["label"], "pass_rate": right_rate},
+            "pass_rate_delta": delta, "regressions": regressions, "improvements": improvements,
+            "changes": changes,
+            "gates": {"max_regressions": max_regressions, "max_pass_rate_drop": max_drop},
+            "passed": len(regressions) <= max_regressions and delta >= -max_drop - 1e-12}
+
+
+def compare_traces(baseline, candidate):
+    left = analyze_spans(baseline)["summary"]
+    right = analyze_spans(candidate)["summary"]
+    if not left["trace_count"] or not right["trace_count"]:
+        raise ValueError("both trace captures must contain spans")
+    keys = ("trace_count", "span_count", "error_rate", "tool_failure_rate",
+            "trace_latency_p50_ms", "trace_latency_p95_ms")
+    return {"baseline": {key: left[key] for key in keys},
+            "candidate": {key: right[key] for key in keys},
+            "delta": {key: round(right[key] - left[key], 6) for key in keys},
+            "note": "Independent observed trace samples; compare equivalent workloads."}
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="traceweaver-compare")
+    parser.add_argument("baseline", type=Path)
+    parser.add_argument("candidate", type=Path)
+    parser.add_argument("--max-regressions", type=int, default=0)
+    parser.add_argument("--max-pass-rate-drop", type=float, default=0.0,
+                        help="Maximum allowed absolute fractional drop, e.g. 0.05")
+    parser.add_argument("--baseline-traces", type=Path)
+    parser.add_argument("--candidate-traces", type=Path)
+    parser.add_argument("--max-p95-increase-ms", type=float)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args(argv)
+    if bool(args.baseline_traces) != bool(args.candidate_traces):
+        parser.error("provide both trace captures")
+    if args.max_p95_increase_ms is not None and (
+        not args.baseline_traces or not math.isfinite(args.max_p95_increase_ms)
+        or args.max_p95_increase_ms < 0
+    ):
+        parser.error("p95 gate requires both trace captures and a finite nonnegative limit")
+    try:
+        result = compare(read_document(args.baseline), read_document(args.candidate),
+                         args.max_regressions, args.max_pass_rate_drop)
+        if args.baseline_traces:
+            result["trace_comparison"] = compare_traces(
+                list(read_jsonl(args.baseline_traces)), list(read_jsonl(args.candidate_traces)))
+            if args.max_p95_increase_ms is not None:
+                delta = result["trace_comparison"]["delta"]["trace_latency_p95_ms"]
+                result["gates"]["max_p95_increase_ms"] = args.max_p95_increase_ms
+                result["passed"] = result["passed"] and delta <= args.max_p95_increase_ms
+        content = json.dumps(result, indent=2, allow_nan=False) + "\n"
+        if args.output:
+            args.output.write_text(content, encoding="utf-8")
+        else:
+            print(content, end="")
+    except (OSError, ValueError, TypeError, KeyError, RecursionError) as error:
+        parser.exit(2, f"traceweaver-compare: {error}\n")
+    return int(not result["passed"])

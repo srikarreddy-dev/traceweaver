@@ -1,0 +1,19 @@
+[
+  {
+    "id": "greeting",
+    "grader": "exact",
+    "expected": "Hello"
+  },
+  {
+    "id": "citation",
+    "grader": "contains",
+    "expected": "source:"
+  },
+  {
+    "id": "structured",
+    "grader": "json_equal",
+    "expected": {
+      "answer": 42
+    }
+  }
+]

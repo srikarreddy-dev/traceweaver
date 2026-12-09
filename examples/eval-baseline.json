@@ -1,0 +1,14 @@
+[
+  {
+    "id": "greeting",
+    "actual": "Hello"
+  },
+  {
+    "id": "citation",
+    "actual": "source: synthetic"
+  },
+  {
+    "id": "structured",
+    "actual": "{\"answer\":42}"
+  }
+]

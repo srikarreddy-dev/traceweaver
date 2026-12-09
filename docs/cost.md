@@ -1,0 +1,5 @@
+# Usage and estimated cost (v0.4)
+
+Run `traceweaver-cost capture.jsonl --pricing examples/pricing.synthetic.json` after the synthetic OTLP demo. Prices are illustrative, not live provider rates. Supply a JSON file with a currency and per-model input_per_million/output_per_million decimal strings in that currency. Exact model matching prefers the response model. Reports aggregate by trace and model; Decimal arithmetic avoids binary floating-point currency rounding.
+
+Only explicit gen_ai.usage.input_tokens and gen_ai.usage.output_tokens metadata is counted. Both must be nonnegative integers and the model must have a price to estimate a span's cost. Missing/invalid token values and unpriced spans are reported separately; unpriced usage is not free. Identical trace/span identities are counted once (first observation wins). A model with no usage fields is not included. Use leaf generation spans: nested spans may report overlapping usage and therefore overcount. Cached tokens, reasoning tokens, batch discounts, tools billed outside model usage, taxes and exchange rates are not modeled. The estimate is not an invoice.
