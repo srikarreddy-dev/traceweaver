@@ -323,3 +323,27 @@ class TraceStore:
         rows = self._connection.execute("PRAGMA integrity_check").fetchall()
         result = [row[0] for row in rows]
         return "ok" if result == ["ok"] else "; ".join(result)
+
+    def verify(self) -> dict[str, Any]:
+        """Check SQLite pages, foreign keys and maintained trace aggregates."""
+        integrity = self.integrity_check()
+        foreign_key_violations = len(
+            self._connection.execute("PRAGMA foreign_key_check").fetchall())
+        mismatches = self._connection.execute(
+            """SELECT COUNT(*) FROM (
+                 SELECT t.trace_id
+                 FROM traces AS t LEFT JOIN spans AS s ON s.trace_id = t.trace_id
+                 GROUP BY t.trace_id, t.span_count, t.error_count,
+                          t.first_start_ns, t.last_end_ns
+                 HAVING t.span_count != COUNT(s.span_id)
+                    OR t.error_count != SUM(
+                        CASE WHEN lower(s.status) IN ('error', 'failed', 'failure')
+                             THEN 1 ELSE 0 END)
+                    OR t.first_start_ns != MIN(s.start_ns)
+                    OR t.last_end_ns != MAX(s.end_ns)
+               )"""
+        ).fetchone()[0]
+        return {"ok": integrity == "ok" and foreign_key_violations == 0
+                and mismatches == 0, "integrity": integrity,
+                "foreign_key_violations": foreign_key_violations,
+                "aggregate_mismatches": mismatches}

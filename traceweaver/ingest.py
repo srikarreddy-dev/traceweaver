@@ -6,14 +6,29 @@ from pathlib import Path
 
 from .models import Span
 
+MAX_JSONL_LINE_BYTES = 1_048_576
+MAX_JSONL_RECORDS = 1_000_000
+
 
 def read_jsonl(path: str | Path) -> Iterator[Span]:
-    """Read one normalized span or OpenTelemetry-like span object per line."""
+    """Read bounded normalized or OpenTelemetry-like JSONL span records."""
     source = Path(path)
-    with source.open("r", encoding="utf-8") as handle:
-        for line_number, line in enumerate(handle, start=1):
+    with source.open("rb") as handle:
+        line_number = record_count = 0
+        while raw_line := handle.readline(MAX_JSONL_LINE_BYTES + 1):
+            line_number += 1
+            if len(raw_line) > MAX_JSONL_LINE_BYTES:
+                raise ValueError(
+                    f"line {line_number} exceeds {MAX_JSONL_LINE_BYTES} bytes")
+            try:
+                line = raw_line.decode("utf-8")
+            except UnicodeDecodeError as error:
+                raise ValueError(f"invalid UTF-8 on line {line_number}") from error
             if not line.strip() or line.lstrip().startswith("#"):
                 continue
+            record_count += 1
+            if record_count > MAX_JSONL_RECORDS:
+                raise ValueError(f"JSONL exceeds {MAX_JSONL_RECORDS} records")
             try:
                 raw = json.loads(line)
                 if not isinstance(raw, dict):

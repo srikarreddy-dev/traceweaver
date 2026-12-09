@@ -64,7 +64,7 @@ def main(argv: list[str] | None = None) -> int:
     stats = commands.add_parser("stats", help="Show database counts")
     stats.add_argument("database", type=Path)
 
-    check = commands.add_parser("check", help="Run SQLite integrity_check")
+    check = commands.add_parser("check", help="Verify SQLite pages, foreign keys and trace aggregates")
     check.add_argument("database", type=Path)
 
     args = parser.parse_args(argv)
@@ -72,7 +72,7 @@ def main(argv: list[str] | None = None) -> int:
         with TraceStore(args.database) as store:
             if args.command == "init":
                 _write_json({"database": str(args.database), **store.stats(),
-                             "integrity": store.integrity_check()})
+                             "verification": store.verify()})
             elif args.command == "import":
                 result = store.import_spans(read_jsonl(args.input))
                 _write_json({**result, **store.stats()})
@@ -105,9 +105,9 @@ def main(argv: list[str] | None = None) -> int:
             elif args.command == "stats":
                 _write_json(store.stats())
             elif args.command == "check":
-                result = store.integrity_check()
-                _write_json({"integrity": result})
-                return 0 if result == "ok" else 1
+                result = store.verify()
+                _write_json(result)
+                return 0 if result["ok"] else 1
     except (OSError, ValueError, TypeError, OverflowError, sqlite3.Error, json.JSONDecodeError) as error:
         print(f"traceweaver-store: {error}", file=sys.stderr)
         return 2

@@ -6,7 +6,7 @@
 
 TraceWeaver ingests JSONL span data, captures optional framework traces, attributes explicitly reported token usage, evaluates deterministic task datasets, compares regressions, and explores traces in an offline HTML waterfall. Its optional SQLite store adds durable local persistence and indexed search without requiring a hosted observability account.
 
-> **Status:** v0.8.0 alpha. Includes normalized JSONL analysis, local OTLP/HTTP ingestion, optional LangGraph and OpenAI Agents SDK adapters, token/cost attribution, deterministic evaluation, regression comparisons, an offline timeline, and an optional SQLite trace store. It does not infer semantic correctness or run model judges.
+> **Status:** v0.9.0 alpha. Includes bounded JSONL ingestion, local OTLP/HTTP ingestion, optional LangGraph and OpenAI Agents SDK adapters, token/cost attribution, deterministic evaluation, regression comparisons, an offline timeline, SQLite persistence, database verification and reproducible synthetic benchmarks. It does not infer semantic correctness or run model judges.
 
 ## Features
 
@@ -18,7 +18,8 @@ TraceWeaver ingests JSONL span data, captures optional framework traces, attribu
 - Compare baseline/candidate task outcomes and optional trace latency.
 - Generate an offline interactive HTML trace timeline.
 - Persist spans in SQLite with transactional imports, deduplication, indexed filters and pagination.
-- Export stored spans back to normalized JSONL.
+- Verify SQLite integrity, foreign keys and trace aggregate consistency.
+- Benchmark synthetic ingestion, indexed queries and export locally.
 - Run locally; core storage and analysis use the Python standard library.
 
 ## Install
@@ -43,7 +44,14 @@ See docs/storage.md.
     traceweaver-store export traces.db --output restored.jsonl
     traceweaver-store check traces.db
 
-Re-importing identical spans is safe. A conflicting duplicate is rejected and the whole import batch is rolled back. The store is local; it does not run a network service.
+## Reliability and benchmarks
+
+See docs/reliability.md. Verify application-level aggregates and run a reproducible local benchmark:
+
+    traceweaver-store check traces.db
+    traceweaver-bench --spans 50000 --traces 1000 --batch-size 1000
+
+The benchmark uses synthetic spans only and does not call model APIs. Specify --database benchmark.db to retain a new database for inspection.
 
 ## Live OpenTelemetry ingestion
 
@@ -95,7 +103,7 @@ start_time_unix_nano and end_time_unix_nano are accepted as aliases.
 - [x] Token/cost attribution and deterministic evaluation
 - [x] Regression gates and offline HTML timeline
 - [x] SQLite persistence, deduplication, indexed search and pagination
-- [ ] Reliability benchmarks and hardening
+- [x] Bounded ingestion, consistency verification and synthetic benchmarks
 - [ ] Stable v1.0.0 release
 
 ## License
