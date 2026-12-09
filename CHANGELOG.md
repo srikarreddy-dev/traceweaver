@@ -1,0 +1,16 @@
+# Changelog
+
+## 0.7.0
+- Self-contained interactive HTML trace waterfall, filters and span detail inspection.
+## 0.6.0
+- Paired evaluation comparison, per-case and pass-rate gates, optional p95 latency gate.
+## 0.5.0
+- Offline deterministic graders, missing-case handling and dataset fingerprints.
+## 0.4.0
+- Explicit token accounting and user-configured estimated cost by trace/model.
+## 0.3.0
+- Optional LangGraph runnable callbacks and OpenAI Agents SDK tracing processor, bounded local capture.
+## 0.2.0
+- Local OTLP/HTTP JSON and protobuf receiver, SDK integration.
+## 0.1.0
+- JSONL normalization and trace health reports.

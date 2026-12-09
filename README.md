@@ -6,7 +6,7 @@
 
 TraceWeaver ingests JSONL span data, groups spans into traces, and produces a compact health report covering latency, failures, slow operations, and tool-call reliability. It is designed to make agent behavior measurable without requiring a hosted observability account.
 
-> **Status:** v0.6.0 alpha. Normalized JSONL analysis plus a local OTLP/HTTP receiver for JSON and optional protobuf exports. Optional local framework adapters capture selected execution metadata. It does not infer semantic correctness.
+> **Status:** v0.7.0 alpha. Normalized JSONL analysis plus a local OTLP/HTTP receiver for JSON and optional protobuf exports. Optional local framework adapters capture selected execution metadata. It does not infer semantic correctness.
 
 ## Why this exists
 
@@ -60,6 +60,12 @@ See [dataset-based offline evaluation](docs/evaluation.md) and synthetic example
 
 Use [baseline/candidate comparisons](docs/regression.md) to catch per-case regressions, aggregate pass-rate drops and optional p95 latency changes.
 
+## Trace explorer
+
+Generate an [interactive offline timeline](docs/timeline.md) with `traceweaver examples/agent-traces.jsonl --format html --output timeline.html`. Open the file locally; no external services required.
+
+See [CHANGELOG](CHANGELOG.md) for version milestones.
+
 ## Input format
 
 One span per line:
@@ -99,12 +105,14 @@ These metrics are descriptive. They do not prove that an agent's answer is corre
 - [x] Explicit token usage and estimated model cost attribution
 - [x] Dataset-based deterministic task evaluation
 - [x] Evaluation regression gates and descriptive trace comparisons
-- [ ] Interactive trace timeline UI
+- [x] Interactive offline HTML trace timeline
+- [ ] Persistent storage and indexed trace search
+- [ ] Reliability benchmarks and stable portfolio release
 
 ## Development
 
 ```bash
-python -m pip install -e ".[dev,otel]"
+python -m pip install -e ".[dev,otel,frameworks]"
 pytest
 ruff check .
 ```
