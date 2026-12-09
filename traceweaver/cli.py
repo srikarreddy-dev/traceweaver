@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -17,6 +18,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--format", choices={"markdown", "json"}, default="markdown")
     parser.add_argument("--output", help="Write report to a file instead of stdout")
     args = parser.parse_args(argv)
+    if not math.isfinite(args.slow_ms) or args.slow_ms < 0:
+        parser.error("--slow-ms must be finite and non-negative")
     try:
         spans = list(read_jsonl(args.input))
         result = analyze_spans(spans, slow_ms=args.slow_ms)
