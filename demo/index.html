@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="TraceWeaver synthetic AI-agent observability demonstration and reproducible benchmark.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>TraceWeaver · Agent execution intelligence</title>
+<style>
+:root{color-scheme:dark;--bg:#0a101a;--surface:#111c2b;--line:#293a50;--ink:#eef4fb;--muted:#a7b7ca;--accent:#7dd3fc;--green:#92e4b4;--red:#ffb0a8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,sans-serif}
+a{color:var(--accent);text-underline-offset:4px}a:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+main{max-width:1170px;margin:0 auto;padding:0 24px 48px}.nav{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:18px 0;gap:12px;flex-wrap:wrap}
+.brand{font-weight:750;letter-spacing:.03em}.brand em{font-style:normal;color:var(--accent)}.navlinks{display:flex;gap:20px;flex-wrap:wrap}.navlinks a{font-size:13px;text-decoration:none}
+.hero{padding:50px 0 30px;display:grid;grid-template-columns:1.7fr 1fr;gap:24px;align-items:end}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.18em;color:var(--accent);font-weight:750}
+h1{font-size:clamp(32px,5vw,56px);letter-spacing:-.045em;line-height:1.05;margin:14px 0 16px}h2{font-size:24px;letter-spacing:-.025em;margin:0 0 8px}h3{font-size:16px;margin:0 0 6px}p{color:var(--muted);margin:0 0 12px}.hero p{max-width:690px;font-size:16px}.note{border-left:2px solid var(--accent);padding:10px 16px;color:var(--muted);font-size:13px}.note strong{color:var(--ink)}
+section{margin:28px 0}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric,.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}.metric span{font-size:12px;color:var(--muted)}.metric strong{display:block;font-size:29px;font-variant-numeric:tabular-nums;margin:5px 0 0;line-height:1.2}.sectionhead{display:flex;justify-content:space-between;align-items:start;gap:16px;flex-wrap:wrap;margin-bottom:12px}.sectionhead p{margin:0}
+iframe{display:block;width:100%;height:640px;border:1px solid var(--line);border-radius:12px;background:#101722}.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}.rates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}.rates div{border:1px solid var(--line);border-radius:8px;padding:12px}.rates strong{display:block;font-size:28px;line-height:1.1}.rates span{font-size:12px;color:var(--muted)}.bad{color:var(--red)}.good{color:var(--green)}.status{font-weight:750;font-size:13px;letter-spacing:.04em}.results{list-style:none;padding:0;margin:14px 0}.results li{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:9px 0;gap:8px;font-size:13px}.results li span:first-child{color:var(--muted)}.results li span:last-child{text-align:right;overflow-wrap:anywhere}.links{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}.foot{border-top:1px solid var(--line);padding-top:20px;font-size:12px;color:var(--muted)}.mono{font-family:ui-monospace,monospace;font-size:12px;overflow-wrap:anywhere}
+@media(max-width:780px){.hero,.split{grid-template-columns:1fr}.hero{padding-top:32px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}iframe{height:700px}}@media(max-width:420px){main{padding:0 14px 32px}.metric{padding:12px}.metric strong{font-size:22px}}
+</style>
+</head>
+<body><main>
+<header class="nav"><div class="brand">TRACE<em>WEAVER</em> <small id="version"></small></div><nav class="navlinks" aria-label="Page navigation"><a href="#explore">Explorer</a><a href="#evidence">Evidence</a><a href="https://github.com/srikarreddy-dev/traceweaver">Source on GitHub</a></nav></header>
+<div class="hero"><div><div class="eyebrow">Local-first AI observability · portfolio demo</div><h1>See what happened inside the agent.</h1><p>Explore execution waterfalls, inspect failed tool calls, catch deterministic evaluation regressions, and review measured SQLite performance. Built from the TraceWeaver Python toolkit.</p></div><aside class="note"><strong>Synthetic demonstration only.</strong><br>These traces and test outputs are fictional. Benchmark timings are measured during the build, not production SLAs. No model calls, uploads, credentials, or live customer data.</aside></div>
+<section aria-label="Synthetic capture summary" class="metrics">
+<div class="metric"><span>Traces observed</span><strong id="traces">—</strong></div>
+<div class="metric"><span>Spans captured</span><strong id="spans">—</strong></div>
+<div class="metric"><span>Trace p95 latency</span><strong id="p95">—</strong></div>
+<div class="metric"><span>Span error rate</span><strong id="errors">—</strong></div>
+</section>
+<section id="explore"><div class="sectionhead"><div><h2>01 / Trace explorer</h2><p>Select trace-002, enable Errors only, and click crm.lookup_invoice to inspect the failing operation.</p></div><a href="timeline.html">Open full explorer</a></div><iframe src="timeline.html" title="Interactive synthetic trace waterfall"></iframe></section>
+<section id="evidence"><div class="sectionhead"><div><h2>02 / Evaluation &amp; performance evidence</h2><p>Generated by the evaluation, comparison and benchmark modules.</p></div></div><div class="split">
+<article class="panel"><div class="eyebrow">Deterministic regression gate</div><h3>Baseline vs candidate</h3><div class="rates"><div><span>Baseline pass rate</span><strong id="baseline">—</strong></div><div><span>Candidate pass rate</span><strong id="candidate">—</strong></div></div><p class="status" id="gate">Loading…</p><p id="regression"></p><p>The built-in graders check explicit text/JSON contracts, not semantic quality.</p><div class="links"><a href="comparison.json">Comparison JSON</a><a href="report.json">Trace report JSON</a></div></article>
+<article class="panel"><div class="eyebrow">Measured synthetic benchmark</div><h3>SQLite ingestion &amp; search</h3><ul class="results"><li><span>Inserted / exported</span><span id="bench-count">—</span></li><li><span>Ingestion throughput</span><span id="bench-rate">—</span></li><li><span>Error filter p95</span><span id="bench-query">—</span></li><li><span>Database size after close</span><span id="bench-size">—</span></li><li><span>Integrity verification</span><span id="bench-check">—</span></li></ul><p class="mono" id="bench-env"></p><p class="mono" id="bench-time"></p><div class="links"><a href="benchmark.json">Raw benchmark JSON</a><a id="ci-run" href="https://github.com/srikarreddy-dev/traceweaver/actions">Build evidence</a></div></article>
+</div></section>
+<footer class="foot">AI-assisted portfolio project · TraceWeaver core runs locally · <a href="https://github.com/srikarreddy-dev/traceweaver/blob/main/docs/limitations.md">Technical limitations</a> · MIT license</footer>
+</main><script src="data.js"></script><script src="app.js"></script></body></html>

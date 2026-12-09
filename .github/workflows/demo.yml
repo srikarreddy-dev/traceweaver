@@ -1,0 +1,28 @@
+name: Portfolio demo
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build-demo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -e ".[dev,browser]"
+      - run: ruff check scripts
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/build_demo.py --output demo-output --spans 50000 --emit-files
+      - run: python scripts/verify_demo.py demo-output
+      - uses: actions/upload-artifact@v4
+        with:
+          name: traceweaver-portfolio-demo
+          path: demo-output/
+          if-no-files-found: error

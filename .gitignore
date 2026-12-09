@@ -15,3 +15,6 @@ captures/
 *.sqlite
 *.sqlite-shm
 *.sqlite-wal
+
+# Generated synthetic portfolio site
+demo-output/

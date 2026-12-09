@@ -8,6 +8,12 @@
 
 TraceWeaver captures and analyzes execution spans from agent systems, estimates model usage costs from explicit token metadata, evaluates deterministic task datasets, compares regressions, and explores traces in an offline timeline. An optional SQLite store provides persistent local search without a hosted observability service.
 
+> AI-assisted portfolio project. The demo uses synthetic fixtures, not production telemetry.
+
+## Interactive portfolio demo
+
+[Engineering case study and reproducible demo](docs/case-study.md). Build the static site with `python scripts/build_demo.py --output demo-output --spans 50000` after installation. The [Portfolio demo workflow](https://github.com/srikarreddy-dev/traceweaver/actions/workflows/demo.yml) generates measured benchmark evidence and verifies the browser interface.
+
 ## What it does
 
 - **Ingest:** normalized JSONL or a loopback-only OTLP/HTTP receiver (JSON and optional protobuf).
