@@ -69,8 +69,11 @@ def run_benchmark(database: str | Path | None = None, *, spans: int = 50_000,
         raise ValueError("batch_size must be 1..10000")
     if type(repetitions) is not int or not 1 <= repetitions <= 100:
         raise ValueError("repetitions must be 1..100")
-    # Validate counts before creating a directory or database.
-    synthetic_spans(spans, traces)
+    # Validate all settings before creating a directory or database.
+    if type(spans) is not int or not 1 <= spans <= 1_000_000:
+        raise ValueError("spans must be 1..1000000")
+    if type(traces) is not int or not 1 <= traces <= min(spans, 100_000):
+        raise ValueError("traces must be 1..min(spans, 100000)")
     temporary = None
     if database is None:
         temporary = TemporaryDirectory(prefix="traceweaver-bench-")

@@ -29,6 +29,6 @@ def test_jsonl_record_count_limit(tmp_path, monkeypatch):
 
 def test_invalid_utf8_is_reported_with_line_number(tmp_path):
     path = tmp_path / "invalid.jsonl"
-    path.write_bytes(b'{"trace_id":"t","span_id":"a"}\n\xff\n')
+    path.write_bytes(b'{"trace_id":"t","span_id":"a","start_ns":1,"end_ns":2}\n\xff\n')
     with pytest.raises(ValueError, match="UTF-8 on line 2"):
         list(ingest.read_jsonl(path))
