@@ -6,7 +6,7 @@
 
 TraceWeaver ingests JSONL span data, groups spans into traces, and produces a compact health report covering latency, failures, slow operations, and tool-call reliability. It is designed to make agent behavior measurable without requiring a hosted observability account.
 
-> **Status:** v0.4.0 alpha. Normalized JSONL analysis plus a local OTLP/HTTP receiver for JSON and optional protobuf exports. Optional local framework adapters capture selected execution metadata. It does not infer semantic correctness.
+> **Status:** v0.5.0 alpha. Normalized JSONL analysis plus a local OTLP/HTTP receiver for JSON and optional protobuf exports. Optional local framework adapters capture selected execution metadata. It does not infer semantic correctness.
 
 ## Why this exists
 
@@ -52,6 +52,10 @@ See [LangGraph and OpenAI Agents SDK examples](docs/frameworks.md) for offline c
 
 Use [offline token and cost attribution](docs/cost.md) with a user-supplied pricing table. Synthetic prices are examples only.
 
+## Evaluation
+
+See [dataset-based offline evaluation](docs/evaluation.md) and synthetic examples. No API keys required.
+
 ## Input format
 
 One span per line:
@@ -78,7 +82,7 @@ traceweaver examples/agent-traces.jsonl --format json --output report.json
 - **p50/p95:** nearest-rank percentiles over trace latency values.
 - **Slow spans:** spans whose duration meets or exceeds `--slow-ms`.
 
-These metrics are descriptive. They do not prove that an agent's answer is correct, safe, or useful. Evaluation datasets and task-specific graders are a planned extension.
+These metrics are descriptive. They do not prove that an agent's answer is correct, safe, or useful. Offline task-specific graders are available; semantic judging is outside their scope.
 
 ## Roadmap
 
@@ -89,7 +93,7 @@ These metrics are descriptive. They do not prove that an agent's answer is corre
 - [x] Local OTLP HTTP receiver and OpenTelemetry SDK example
 - [x] Agent framework adapters (LangGraph and OpenAI Agents SDK)
 - [x] Explicit token usage and estimated model cost attribution
-- [ ] Dataset-based task success and regression evaluation
+- [x] Dataset-based deterministic task evaluation
 - [ ] Trace comparison across model or prompt versions
 - [ ] Interactive trace timeline UI
 

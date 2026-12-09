@@ -1,0 +1,14 @@
+[
+  {
+    "id": "greeting",
+    "actual": "Hello"
+  },
+  {
+    "id": "citation",
+    "actual": "uncited answer"
+  },
+  {
+    "id": "structured",
+    "actual": "{\"answer\":42}"
+  }
+]
