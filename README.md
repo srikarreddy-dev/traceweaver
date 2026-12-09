@@ -6,7 +6,7 @@
 
 TraceWeaver ingests JSONL span data, groups spans into traces, and produces a compact health report covering latency, failures, slow operations, and tool-call reliability. It is designed to make agent behavior measurable without requiring a hosted observability account.
 
-> **Status:** v0.2.0 alpha. Normalized JSONL analysis plus a local OTLP/HTTP receiver for JSON and optional protobuf exports. It does not infer semantic correctness or automatically instrument frameworks.
+> **Status:** v0.3.0 alpha. Normalized JSONL analysis plus a local OTLP/HTTP receiver for JSON and optional protobuf exports. Optional local framework adapters capture selected execution metadata. It does not infer semantic correctness.
 
 ## Why this exists
 
@@ -44,6 +44,10 @@ python examples/otel_demo.py
 
 Stop the receiver with Ctrl+C and analyze the resulting capture using `traceweaver capture.jsonl`. See [receiver contract and safety boundaries](docs/otlp.md). The example uses synthetic spans; no model API or credentials are needed.
 
+## Framework adapters
+
+See [LangGraph and OpenAI Agents SDK examples](docs/frameworks.md) for offline capture.
+
 ## Input format
 
 One span per line:
@@ -79,7 +83,7 @@ These metrics are descriptive. They do not prove that an agent's answer is corre
 - [x] Slow-span and tool-failure reports
 - [x] Markdown and JSON output
 - [x] Local OTLP HTTP receiver and OpenTelemetry SDK example
-- [ ] Agent framework adapters (LangGraph and OpenAI Agents SDK)
+- [x] Agent framework adapters (LangGraph and OpenAI Agents SDK)
 - [ ] Prompt/tool-call cost attribution
 - [ ] Dataset-based task success and regression evaluation
 - [ ] Trace comparison across model or prompt versions

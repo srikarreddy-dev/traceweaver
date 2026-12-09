@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "traceweaver"
-version = "0.2.0"
+version = "0.3.0"
 description = "Offline observability and evaluation toolkit for AI-agent execution traces"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -16,6 +16,8 @@ dependencies = []
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.6"]
 otel = ["opentelemetry-exporter-otlp-proto-http>=1.28,<2", "opentelemetry-sdk>=1.28,<2"]
+
+frameworks = ["langgraph>=1,<2", "openai-agents>=0.2,<1"]
 
 [project.scripts]
 traceweaver = "traceweaver.cli:main"
