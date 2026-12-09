@@ -6,7 +6,7 @@
 
 TraceWeaver ingests JSONL span data, groups spans into traces, and produces a compact health report covering latency, failures, slow operations, and tool-call reliability. It is designed to make agent behavior measurable without requiring a hosted observability account.
 
-> **Status:** v0.3.0 alpha. Normalized JSONL analysis plus a local OTLP/HTTP receiver for JSON and optional protobuf exports. Optional local framework adapters capture selected execution metadata. It does not infer semantic correctness.
+> **Status:** v0.4.0 alpha. Normalized JSONL analysis plus a local OTLP/HTTP receiver for JSON and optional protobuf exports. Optional local framework adapters capture selected execution metadata. It does not infer semantic correctness.
 
 ## Why this exists
 
@@ -48,6 +48,10 @@ Stop the receiver with Ctrl+C and analyze the resulting capture using `traceweav
 
 See [LangGraph and OpenAI Agents SDK examples](docs/frameworks.md) for offline capture.
 
+## Cost analytics
+
+Use [offline token and cost attribution](docs/cost.md) with a user-supplied pricing table. Synthetic prices are examples only.
+
 ## Input format
 
 One span per line:
@@ -84,7 +88,7 @@ These metrics are descriptive. They do not prove that an agent's answer is corre
 - [x] Markdown and JSON output
 - [x] Local OTLP HTTP receiver and OpenTelemetry SDK example
 - [x] Agent framework adapters (LangGraph and OpenAI Agents SDK)
-- [ ] Prompt/tool-call cost attribution
+- [x] Explicit token usage and estimated model cost attribution
 - [ ] Dataset-based task success and regression evaluation
 - [ ] Trace comparison across model or prompt versions
 - [ ] Interactive trace timeline UI
