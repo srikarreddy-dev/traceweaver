@@ -1,5 +1,5 @@
-from dataclasses import asdict
 import json
+from dataclasses import asdict
 from threading import Thread
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -42,7 +42,7 @@ def test_normalize():
 def test_reject_invalid(field, value):
     data = batch()
     data["resourceSpans"][0]["scopeSpans"][0]["spans"][0][field] = value
-    with pytest.raises(ValueError):
+    with pytest.raises((TypeError, ValueError)):
         decode_json(data)
 
 

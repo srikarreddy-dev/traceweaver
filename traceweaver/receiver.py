@@ -2,11 +2,11 @@
 from __future__ import annotations
 
 import argparse
+import json
+import sys
 from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, HTTPServer
-import json
 from pathlib import Path
-import sys
 from typing import BinaryIO
 
 from .otlp import decode_payload

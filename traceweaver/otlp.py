@@ -25,13 +25,13 @@ SAFE_ATTRIBUTES = frozenset({
 
 def _object(value: Any) -> dict:
     if not isinstance(value, dict):
-        raise ValueError("expected object")
+        raise TypeError("expected object")
     return value
 
 
 def _array(value: Any) -> list:
     if not isinstance(value, list):
-        raise ValueError("expected array")
+        raise TypeError("expected array")
     return value
 
 
@@ -45,7 +45,7 @@ def _identifier(value: Any, width: int) -> str:
 
 def _timestamp(value: Any) -> int:
     if isinstance(value, bool) or not isinstance(value, (str, int)):
-        raise ValueError("invalid timestamp")
+        raise TypeError("invalid timestamp")
     if isinstance(value, str) and not re.fullmatch(r"[0-9]{1,20}", value):
         raise ValueError("invalid timestamp")
     number = int(value)
@@ -56,7 +56,7 @@ def _timestamp(value: Any) -> int:
 
 def _enum(value: Any, mapping: dict[str, str], prefix: str) -> str:
     if isinstance(value, bool):
-        raise ValueError("invalid enum")
+        raise TypeError("invalid enum")
     key = str(value)
     if key in mapping:
         return mapping[key]
@@ -89,9 +89,9 @@ def _attributes(items: Any) -> dict[str, Any]:
             result[key] = value["boolValue"]
         elif "doubleValue" in value:
             number = value["doubleValue"]
-            if isinstance(number, (int, float)) and not isinstance(number, bool):
-                if math.isfinite(number):
-                    result[key] = number
+            if (isinstance(number, (int, float)) and not isinstance(number, bool)
+                    and math.isfinite(number)):
+                result[key] = number
     return result
 
 
