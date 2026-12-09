@@ -4,119 +4,100 @@
 
 **A local-first observability and evaluation toolkit for AI-agent execution traces.**
 
-TraceWeaver ingests JSONL span data, groups spans into traces, and produces a compact health report covering latency, failures, slow operations, and tool-call reliability. It is designed to make agent behavior measurable without requiring a hosted observability account.
+TraceWeaver ingests JSONL span data, captures optional framework traces, attributes explicitly reported token usage, evaluates deterministic task datasets, compares regressions, and explores traces in an offline HTML waterfall. Its optional SQLite store adds durable local persistence and indexed search without requiring a hosted observability account.
 
-> **Status:** v0.7.0 alpha. Normalized JSONL analysis plus a local OTLP/HTTP receiver for JSON and optional protobuf exports. Optional local framework adapters capture selected execution metadata. It does not infer semantic correctness.
-
-## Why this exists
-
-Agent applications are difficult to debug because a single user request can cross model calls, retrieval, tools, retries, and external services. A final answer alone hides where latency or failure occurred. TraceWeaver turns execution spans into inspectable evidence that can support debugging and evaluation.
+> **Status:** v0.8.0 alpha. Includes normalized JSONL analysis, local OTLP/HTTP ingestion, optional LangGraph and OpenAI Agents SDK adapters, token/cost attribution, deterministic evaluation, regression comparisons, an offline timeline, and an optional SQLite trace store. It does not infer semantic correctness or run model judges.
 
 ## Features
 
-- Read one JSON span per line, including normalized and OpenTelemetry-style timestamp fields.
-- Group spans into traces and calculate end-to-end trace latency.
-- Report p50/p95 trace latency, error rate, tool failure rate, and slow spans.
-- Recognize tool spans by kind or common tool-name attributes.
-- Emit Markdown reports or machine-readable JSON.
-- Run locally with no runtime dependencies.
+- Analyze trace latency, p50/p95, failures, slow spans and tool-call reliability.
+- Receive local OTLP/HTTP JSON and optional protobuf exports.
+- Capture selected execution metadata from LangGraph and OpenAI Agents SDK.
+- Attribute explicit input/output token usage with user-supplied model pricing.
+- Run deterministic exact, contains and JSON-equality evaluation datasets.
+- Compare baseline/candidate task outcomes and optional trace latency.
+- Generate an offline interactive HTML trace timeline.
+- Persist spans in SQLite with transactional imports, deduplication, indexed filters and pagination.
+- Export stored spans back to normalized JSONL.
+- Run locally; core storage and analysis use the Python standard library.
 
 ## Install
 
 Requires Python 3.11+.
 
-```bash
-git clone https://github.com/srikarreddy-dev/traceweaver.git
-cd traceweaver
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -e .
-```
+    git clone https://github.com/srikarreddy-dev/traceweaver.git
+    cd traceweaver
+    python -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -e .
+
+## Persistent storage
+
+See docs/storage.md.
+
+    traceweaver-store init traces.db
+    traceweaver-store import traces.db capture.jsonl
+    traceweaver-store traces traces.db --limit 20
+    traceweaver-store search traces.db --name-prefix agent --status error
+    traceweaver-store show traces.db TRACE_ID
+    traceweaver-store export traces.db --output restored.jsonl
+    traceweaver-store check traces.db
+
+Re-importing identical spans is safe. A conflicting duplicate is rejected and the whole import batch is rolled back. The store is local; it does not run a network service.
 
 ## Live OpenTelemetry ingestion
 
-Install optional SDK support with `python -m pip install -e ".[otel]"`. In separate terminals, run:
+Install optional SDK support with python -m pip install -e ".[otel]". In separate terminals, run:
 
-```bash
-traceweaver-receive --output capture.jsonl
-python examples/otel_demo.py
-```
+    traceweaver-receive --output capture.jsonl
+    python examples/otel_demo.py
 
-Stop the receiver with Ctrl+C and analyze the resulting capture using `traceweaver capture.jsonl`. See [receiver contract and safety boundaries](docs/otlp.md). The example uses synthetic spans; no model API or credentials are needed.
+Stop the receiver with Ctrl+C and analyze or import the resulting capture. See docs/otlp.md.
 
 ## Framework adapters
 
-See [LangGraph and OpenAI Agents SDK examples](docs/frameworks.md) for offline capture.
+See docs/frameworks.md for LangGraph and OpenAI Agents SDK examples.
 
 ## Cost analytics
 
-Use [offline token and cost attribution](docs/cost.md) with a user-supplied pricing table. Synthetic prices are examples only.
+See docs/cost.md. Prices are user-supplied estimates.
 
-## Evaluation
+## Evaluation and regression
 
-See [dataset-based offline evaluation](docs/evaluation.md) and synthetic examples. No API keys required.
-
-## Regression gates
-
-Use [baseline/candidate comparisons](docs/regression.md) to catch per-case regressions, aggregate pass-rate drops and optional p95 latency changes.
+See docs/evaluation.md and docs/regression.md.
 
 ## Trace explorer
 
-Generate an [interactive offline timeline](docs/timeline.md) with `traceweaver examples/agent-traces.jsonl --format html --output timeline.html`. Open the file locally; no external services required.
+Generate an interactive offline timeline:
 
-See [CHANGELOG](CHANGELOG.md) for version milestones.
+    traceweaver examples/agent-traces.jsonl --format html --output timeline.html
 
 ## Input format
 
 One span per line:
 
-```json
-{"trace_id":"trace-01","span_id":"span-01","name":"agent.run","start_ns":1000000000,"end_ns":1500000000,"status":"ok","kind":"internal","attributes":{}}
-{"trace_id":"trace-01","span_id":"span-02","parent_span_id":"span-01","name":"web_search","start_ns":1100000000,"end_ns":1400000000,"status":"error","kind":"tool","attributes":{"tool.name":"web_search"}}
-```
+    {"trace_id":"trace-01","span_id":"span-01","name":"agent.run","start_ns":1000000000,"end_ns":1500000000,"status":"ok","kind":"internal","attributes":{}}
+    {"trace_id":"trace-01","span_id":"span-02","parent_span_id":"span-01","name":"web_search","start_ns":1100000000,"end_ns":1400000000,"status":"error","kind":"tool","attributes":{"tool.name":"web_search"}}
 
-`start_time_unix_nano` and `end_time_unix_nano` are accepted as aliases for `start_ns` and `end_ns`.
+start_time_unix_nano and end_time_unix_nano are accepted as aliases.
 
-## Analyze
+## Development
 
-```bash
-traceweaver examples/agent-traces.jsonl --slow-ms 400
-traceweaver examples/agent-traces.jsonl --format json --output report.json
-```
-
-## Metrics and interpretation
-
-- **Trace latency:** maximum end timestamp minus minimum start timestamp within a trace.
-- **Error rate:** failed spans divided by all spans.
-- **Tool failure rate:** failed tool-like spans divided by all tool-like spans.
-- **p50/p95:** nearest-rank percentiles over trace latency values.
-- **Slow spans:** spans whose duration meets or exceeds `--slow-ms`.
-
-These metrics are descriptive. They do not prove that an agent's answer is correct, safe, or useful. Offline task-specific graders are available; semantic judging is outside their scope.
+    python -m pip install -e ".[dev,otel,frameworks,browser]"
+    pytest
+    ruff check .
 
 ## Roadmap
 
 - [x] JSONL ingestion and normalized span model
-- [x] Trace grouping and latency/error aggregation
-- [x] Slow-span and tool-failure reports
-- [x] Markdown and JSON output
-- [x] Local OTLP HTTP receiver and OpenTelemetry SDK example
-- [x] Agent framework adapters (LangGraph and OpenAI Agents SDK)
-- [x] Explicit token usage and estimated model cost attribution
-- [x] Dataset-based deterministic task evaluation
-- [x] Evaluation regression gates and descriptive trace comparisons
-- [x] Interactive offline HTML trace timeline
-- [ ] Persistent storage and indexed trace search
-- [ ] Reliability benchmarks and stable portfolio release
-
-## Development
-
-```bash
-python -m pip install -e ".[dev,otel,frameworks]"
-pytest
-ruff check .
-```
+- [x] Trace health reports and local OTLP receiver
+- [x] LangGraph and OpenAI Agents SDK adapters
+- [x] Token/cost attribution and deterministic evaluation
+- [x] Regression gates and offline HTML timeline
+- [x] SQLite persistence, deduplication, indexed search and pagination
+- [ ] Reliability benchmarks and hardening
+- [ ] Stable v1.0.0 release
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See LICENSE.
