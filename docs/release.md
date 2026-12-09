@@ -19,3 +19,5 @@ This document describes the manual release process. The repository CI validates 
 8. Create the GitHub release from that tag and attach the wheel and source distribution if distributing artifacts.
 
 The tag-triggered release-validation workflow repeats tests and distribution checks and uploads build artifacts. Publishing to PyPI is not configured; do not imply that a package is available there unless a separate publishing process is deliberately configured and verified.
+
+The publish workflow can create the initial v1.0.0 source release only after CI and Portfolio demo succeed for the current main commit. It uses the built-in GitHub token. GitHub suppresses most downstream workflow triggers from that token, so the tag-triggered validation workflow is not assumed to run for the automatically created tag; the required main CI already builds and checks distributions. No wheel is attached automatically and PyPI is not configured.
