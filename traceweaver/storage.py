@@ -136,6 +136,8 @@ class TraceStore:
                 self._connection.execute(
                     "CREATE INDEX idx_traces_last_end ON traces(last_end_ns)")
                 self._connection.execute(
+                    "CREATE INDEX idx_spans_trace_prefix ON spans(trace_id COLLATE NOCASE, start_ns, span_id)")
+                self._connection.execute(
                     "CREATE INDEX idx_spans_trace_start ON spans(trace_id, start_ns, span_id)")
                 self._connection.execute(
                     "CREATE INDEX idx_spans_name_start ON spans(name COLLATE NOCASE, start_ns)")

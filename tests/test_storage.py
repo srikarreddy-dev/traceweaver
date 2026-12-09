@@ -26,6 +26,9 @@ def test_import_deduplicates_and_updates_trace_summary(tmp_path):
         assert traces[0]["span_count"] == 2
         assert traces[0]["error_count"] == 1
         assert store.integrity_check() == "ok"
+        indexes = {row[1] for row in store._connection.execute("PRAGMA index_list(spans)")}
+        assert {"idx_spans_trace_prefix", "idx_spans_name_start",
+                "idx_spans_status_start", "idx_spans_kind_start"} <= indexes
     assert path.stat().st_mode & 0o777 == 0o600
 
 

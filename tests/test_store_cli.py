@@ -34,3 +34,8 @@ def test_store_cli_end_to_end(tmp_path, capsys):
     assert len(output.read_text(encoding="utf-8").splitlines()) == 2
     assert main(["check", str(database)]) == 0
     assert json.loads(capsys.readouterr().out)["integrity"] == "ok"
+    assert main(["export", str(database)]) == 0
+    exported = capsys.readouterr()
+    assert len(exported.out.splitlines()) == 2
+    assert all("trace_id" in json.loads(line) for line in exported.out.splitlines())
+    assert "Exported spans to stdout" in exported.err
