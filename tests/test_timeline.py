@@ -20,7 +20,7 @@ def test_offsets_depth_and_safe_json_embedding():
     assert traces[0]["spans"][1]["depth"] == 1
     html = render_timeline(sample())
     assert "</script><script>window.injected" not in html
-    embedded = re.search(r'id="trace-data" type="application/json">(.*?)</script>', html, re.S)
+    embedded = re.search(r'id="trace-data" type="application/json">(.*?)</script>', html, re.DOTALL)
     assert json.loads(embedded.group(1)) == traces
 
 

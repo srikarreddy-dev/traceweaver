@@ -85,10 +85,11 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if bool(args.baseline_traces) != bool(args.candidate_traces):
         parser.error("provide both trace captures")
-    if args.max_p95_increase_ms is not None:
-        if (not args.baseline_traces or not math.isfinite(args.max_p95_increase_ms)
-                or args.max_p95_increase_ms < 0):
-            parser.error("p95 gate requires both trace captures and a finite nonnegative limit")
+    if args.max_p95_increase_ms is not None and (
+        not args.baseline_traces or not math.isfinite(args.max_p95_increase_ms)
+        or args.max_p95_increase_ms < 0
+    ):
+        parser.error("p95 gate requires both trace captures and a finite nonnegative limit")
     try:
         result = compare(read_document(args.baseline), read_document(args.candidate),
                          args.max_regressions, args.max_pass_rate_drop)

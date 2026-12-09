@@ -41,5 +41,5 @@ class Capture:
     def write_jsonl(self, path: str | Path) -> None:
         # Exclusive creation avoids silently overwriting existing captures.
         with Path(path).open("x", encoding="utf-8") as handle:
-            for span in self.snapshot():
-                handle.write(json.dumps(asdict(span), allow_nan=False) + "\n")
+            handle.writelines(json.dumps(asdict(span), allow_nan=False) + "\n"
+                              for span in self.snapshot())

@@ -50,10 +50,8 @@ def test_real_agents_sdk():
     capture = Capture()
     set_trace_processors([AgentsCapture(capture)])
     try:
-        with trace("synthetic"):
-            with custom_span("parent"):
-                with function_span("lookup"):
-                    pass
+        with trace("synthetic"), custom_span("parent"), function_span("lookup"):
+            pass
     finally:
         set_trace_processors([])
     spans = capture.snapshot()

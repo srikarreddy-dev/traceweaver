@@ -27,10 +27,8 @@ def agents_demo(capture):
 
     set_trace_processors([AgentsCapture(capture)])
     try:
-        with trace("synthetic"):
-            with custom_span("agent"):
-                with function_span("lookup"):
-                    pass
+        with trace("synthetic"), custom_span("agent"), function_span("lookup"):
+            pass
     finally:
         set_trace_processors([])
 
