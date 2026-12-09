@@ -3,8 +3,8 @@ from __future__ import annotations
 
 import argparse
 import json
-import sys
 import sqlite3
+import sys
 from dataclasses import asdict
 from pathlib import Path
 
