@@ -111,7 +111,7 @@ class TraceStore:
                         trace_id TEXT PRIMARY KEY,
                         first_start_ns INTEGER NOT NULL,
                         last_end_ns INTEGER NOT NULL,
-                        span_count INTEGER NOT NULL CHECK(span_count > 0),
+                        span_count INTEGER NOT NULL CHECK(span_count >= 0),
                         error_count INTEGER NOT NULL CHECK(error_count >= 0)
                     )
                 """)
@@ -129,6 +129,12 @@ class TraceStore:
                         PRIMARY KEY(trace_id, span_id)
                     ) WITHOUT ROWID
                 """)
+                self._connection.execute(
+                    "CREATE INDEX idx_traces_trace_id_prefix ON traces(trace_id COLLATE NOCASE)")
+                self._connection.execute(
+                    "CREATE INDEX idx_traces_first_start ON traces(first_start_ns, trace_id)")
+                self._connection.execute(
+                    "CREATE INDEX idx_traces_last_end ON traces(last_end_ns)")
                 self._connection.execute(
                     "CREATE INDEX idx_spans_trace_start ON spans(trace_id, start_ns, span_id)")
                 self._connection.execute(

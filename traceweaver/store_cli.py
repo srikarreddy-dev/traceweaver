@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import sqlite3
 from dataclasses import asdict
 from pathlib import Path
 
@@ -98,15 +99,16 @@ def main(argv: list[str] | None = None) -> int:
                 else:
                     for span in store.iter_spans():
                         print(json.dumps(asdict(span), allow_nan=False))
-                _write_json({"exported": store.stats()["span_count"],
-                             "output": str(args.output) if args.output else "stdout"})
+                    print("Exported spans to stdout.", file=sys.stderr)
+                if args.output:
+                    _write_json({"exported": store.stats()["span_count"], "output": str(args.output)})
             elif args.command == "stats":
                 _write_json(store.stats())
             elif args.command == "check":
                 result = store.integrity_check()
                 _write_json({"integrity": result})
                 return 0 if result == "ok" else 1
-    except (OSError, ValueError, TypeError, OverflowError, json.JSONDecodeError) as error:
+    except (OSError, ValueError, TypeError, OverflowError, sqlite3.Error, json.JSONDecodeError) as error:
         print(f"traceweaver-store: {error}", file=sys.stderr)
         return 2
     return 0

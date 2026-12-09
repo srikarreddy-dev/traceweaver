@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.8.0
+- Transactional SQLite persistence, duplicate detection, indexed filters, pagination and JSONL export.
+
 ## 0.7.0
 - Self-contained interactive HTML trace waterfall, filters and span detail inspection.
 ## 0.6.0
