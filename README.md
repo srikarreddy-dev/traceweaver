@@ -6,7 +6,7 @@
 
 TraceWeaver ingests JSONL span data, groups spans into traces, and produces a compact health report covering latency, failures, slow operations, and tool-call reliability. It is designed to make agent behavior measurable without requiring a hosted observability account.
 
-> **Status:** Early alpha. The first release analyzes normalized span JSONL and a small OpenTelemetry-compatible subset. It does not instrument agents or infer semantic correctness by itself.
+> **Status:** v0.2.0 alpha. Normalized JSONL analysis plus a local OTLP/HTTP receiver for JSON and optional protobuf exports. It does not infer semantic correctness or automatically instrument frameworks.
 
 ## Why this exists
 
@@ -33,6 +33,17 @@ source .venv/bin/activate
 python -m pip install -e .
 ```
 
+## Live OpenTelemetry ingestion
+
+Install optional SDK support with `python -m pip install -e ".[otel]"`. In separate terminals, run:
+
+```bash
+traceweaver-receive --output capture.jsonl
+python examples/otel_demo.py
+```
+
+Stop the receiver with Ctrl+C and analyze the resulting capture using `traceweaver capture.jsonl`. See [receiver contract and safety boundaries](docs/otlp.md). The example uses synthetic spans; no model API or credentials are needed.
+
 ## Input format
 
 One span per line:
@@ -48,7 +59,7 @@ One span per line:
 
 ```bash
 traceweaver examples/agent-traces.jsonl --slow-ms 400
-traceweaver samples/agent-traces.jsonl --format json --output report.json
+traceweaver examples/agent-traces.jsonl --format json --output report.json
 ```
 
 ## Metrics and interpretation
@@ -67,7 +78,7 @@ These metrics are descriptive. They do not prove that an agent's answer is corre
 - [x] Trace grouping and latency/error aggregation
 - [x] Slow-span and tool-failure reports
 - [x] Markdown and JSON output
-- [ ] OTLP HTTP receiver and OpenTelemetry SDK examples
+- [x] Local OTLP HTTP receiver and OpenTelemetry SDK example
 - [ ] Agent framework adapters (LangGraph and OpenAI Agents SDK)
 - [ ] Prompt/tool-call cost attribution
 - [ ] Dataset-based task success and regression evaluation
@@ -77,7 +88,7 @@ These metrics are descriptive. They do not prove that an agent's answer is corre
 ## Development
 
 ```bash
-python -m pip install pytest ruff
+python -m pip install -e ".[dev,otel]"
 pytest
 ruff check .
 ```

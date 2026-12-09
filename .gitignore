@@ -6,3 +6,6 @@ __pycache__/
 dist/
 *.egg-info/
 .DS_Store
+
+# Local trace captures
+captures/
