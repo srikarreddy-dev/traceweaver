@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "traceweaver"
-version = "0.8.0"
+version = "0.9.0"
 description = "Offline observability and evaluation toolkit for AI-agent execution traces"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -26,6 +26,7 @@ traceweaver-cost = "traceweaver.cost:main"
 traceweaver-eval = "traceweaver.evaluation:main"
 traceweaver-compare = "traceweaver.compare:main"
 traceweaver-store = "traceweaver.store_cli:main"
+traceweaver-bench = "traceweaver.benchmark:main"
 
 [tool.setuptools.packages.find]
 include = ["traceweaver*"]

@@ -1,8 +1,9 @@
 # Changelog
 
+## 0.9.0
+- Bounded JSONL ingestion, SQLite aggregate/foreign-key verification, reproducible synthetic benchmark, 10k-span stress tests and Python 3.11–3.13 CI matrix.
 ## 0.8.0
 - Transactional SQLite persistence, duplicate detection, indexed filters, pagination and JSONL export.
-
 ## 0.7.0
 - Self-contained interactive HTML trace waterfall, filters and span detail inspection.
 ## 0.6.0
