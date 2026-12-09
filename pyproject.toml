@@ -4,14 +4,31 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "traceweaver"
-version = "0.9.0"
-description = "Offline observability and evaluation toolkit for AI-agent execution traces"
+version = "1.0.0"
+description = "Local-first observability and evaluation toolkit for AI-agent traces"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Srikar Reddy Kommula" }]
-keywords = ["agents", "observability", "opentelemetry", "tracing", "evaluation"]
-dependencies = []
+keywords = ["agents", "observability", "opentelemetry", "tracing", "evaluation", "sqlite"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Topic :: System :: Monitoring",
+]
+
+[project.urls]
+Homepage = "https://github.com/srikarreddy-dev/traceweaver"
+Repository = "https://github.com/srikarreddy-dev/traceweaver"
+Issues = "https://github.com/srikarreddy-dev/traceweaver/issues"
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "ruff>=0.6"]

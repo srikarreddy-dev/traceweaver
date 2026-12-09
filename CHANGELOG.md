@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0
+- First stable public API: Span, TraceStore, DuplicateSpanConflict and __version__.
+- Documented architecture, compatibility, security, limitations, contribution and release processes.
+- Published package metadata and release-validation workflow.
+- Consolidated v0.1–v0.9 functionality: OTLP ingestion, framework adapters, cost attribution, deterministic evaluation, regression comparison, offline timeline, SQLite persistence, bounded ingestion and synthetic benchmarks.
+
 ## 0.9.0
 - Bounded JSONL ingestion, SQLite aggregate/foreign-key verification, reproducible synthetic benchmark, 10k-span stress tests and Python 3.11–3.13 CI matrix.
 ## 0.8.0
