@@ -20,6 +20,7 @@ jobs:
       - run: pytest
       - run: python -m build
       - run: python -m twine check dist/*
+      - run: python examples/quickstart.py
       - uses: actions/upload-artifact@v4
         with:
           name: traceweaver-${{ github.ref_name }}

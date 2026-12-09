@@ -71,6 +71,10 @@ Install only what the project you're instrumenting needs:
 - SQLite persistence and indexed search: docs/storage.md
 - Reliability checks and benchmarks: docs/reliability.md
 
+## Architecture and release
+
+See docs/architecture.md for the component map and docs/release.md for the manual release checklist.
+
 ## Python API
 
 The supported import surface is:
@@ -96,7 +100,7 @@ The CI suite runs on Python 3.11, 3.12 and 3.13, builds and installs the wheel, 
 
 ## Project status
 
-Version 1.0.0 defines the first supported public Python import surface and CLI set. It does not imply a managed service, a production SLA, complete OTLP coverage or semantic correctness evaluation. See docs/limitations.md for explicit boundaries.
+Version 1.0.0 defines the first supported public Python import surface and CLI set. It does not imply a managed service, a production SLA, complete OTLP coverage or semantic correctness evaluation. See docs/limitations.md for explicit boundaries. Contributions are welcome; see CONTRIBUTING.md.
 
 ## License
 
