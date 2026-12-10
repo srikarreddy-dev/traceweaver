@@ -48,3 +48,7 @@ The existing MIT license continues to apply to the public code and its existing 
 ## Integrated cost gate preview
 
 Use `traceweaver-compare baseline.json candidate.json --baseline-cost-usd 0.10 --candidate-cost-usd 0.30 --max-cost-increase-usd 0.20`. All three explicit decimal strings are required together. The cost gate is combined with evaluation/latency gates, returning 1 on regression, 2 on invalid inputs and 0 on pass. Costs must describe equivalent workloads; no token prices are inferred. The public preview is not a paid entitlement.
+
+## Reviewed regression profiles (local collaboration preview)
+
+Example `profile.json`: `{"schema_version":1,"profile_id":"review","revision":3,"gates":{"max_regressions":0,"max_pass_rate_drop":0,"max_p95_increase_ms":null,"max_cost_increase_usd":"0.20"}}`. Use `traceweaver-compare baseline.json candidate.json --profile profile.json --baseline-cost-usd 0.10 --candidate-cost-usd 0.31`. The exit code is 1 if the increase exceeds 0.20 USD; pass/latency gates still apply. Set optional latency or cost limits to null to disable those gates; non-null latency/cost limits require their corresponding inputs. Profile thresholds cannot be overridden by CLI thresholds. Optionally pin exact file bytes with --expected-profile-sha256. Output includes profile ID, revision and digest. Profiles are local reviewed files, not hosted permissions or authenticated approvals.
