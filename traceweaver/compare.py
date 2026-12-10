@@ -11,6 +11,7 @@ from .analyze import analyze_spans
 from .budgets import cost_budget
 from .evaluation import GRADERS, _index, read_document
 from .ingest import read_jsonl
+from .regression_profile import load_profile
 
 
 def _validated(report):
@@ -76,8 +77,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="traceweaver-compare")
     parser.add_argument("baseline", type=Path)
     parser.add_argument("candidate", type=Path)
-    parser.add_argument("--max-regressions", type=int, default=0)
-    parser.add_argument("--max-pass-rate-drop", type=float, default=0.0,
+    parser.add_argument("--max-regressions", type=int)
+    parser.add_argument("--max-pass-rate-drop", type=float,
                         help="Maximum allowed absolute fractional drop, e.g. 0.05")
     parser.add_argument("--baseline-traces", type=Path)
     parser.add_argument("--candidate-traces", type=Path)
@@ -85,8 +86,29 @@ def main(argv=None):
     parser.add_argument("--baseline-cost-usd")
     parser.add_argument("--candidate-cost-usd")
     parser.add_argument("--max-cost-increase-usd")
+    parser.add_argument("--profile", type=Path)
+    parser.add_argument("--expected-profile-sha256")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
+    evidence = None
+    threshold_names = ("max_regressions", "max_pass_rate_drop",
+                       "max_p95_increase_ms", "max_cost_increase_usd")
+    if args.expected_profile_sha256 is not None and args.profile is None:
+        parser.error("fingerprint requires --profile")
+    if args.profile:
+        if any(getattr(args, name) is not None for name in threshold_names):
+            parser.error("profile thresholds cannot be overridden")
+        try:
+            gates, evidence = load_profile(args.profile, args.expected_profile_sha256)
+        except (OSError, ValueError, TypeError, RecursionError) as error:
+            parser.exit(2, f"traceweaver-compare: {error}\n")
+        for name in threshold_names:
+            setattr(args, name, gates[name])
+    else:
+        if args.max_regressions is None:
+            args.max_regressions = 0
+        if args.max_pass_rate_drop is None:
+            args.max_pass_rate_drop = 0.0
     if bool(args.baseline_traces) != bool(args.candidate_traces):
         parser.error("provide both trace captures")
     if args.max_p95_increase_ms is not None and (
@@ -111,6 +133,8 @@ def main(argv=None):
             result["cost_comparison"] = cost_budget(*costs)
             result["gates"]["max_cost_increase_usd"] = costs[2]
             result["passed"] = result["passed"] and result["cost_comparison"]["passed"]
+        if evidence is not None:
+            result["regression_profile"] = evidence
         content = json.dumps(result, indent=2, allow_nan=False) + "\n"
         if args.output:
             args.output.write_text(content, encoding="utf-8")
