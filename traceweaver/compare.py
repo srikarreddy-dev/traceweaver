@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 from .analyze import analyze_spans
+from .audit_evidence import attach_evidence, fingerprint
 from .budgets import cost_budget
 from .evaluation import GRADERS, _index, read_document
 from .ingest import read_jsonl
@@ -88,6 +89,7 @@ def main(argv=None):
     parser.add_argument("--max-cost-increase-usd")
     parser.add_argument("--profile", type=Path)
     parser.add_argument("--expected-profile-sha256")
+    parser.add_argument("--review-evidence", action="store_true")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
     evidence = None
@@ -120,11 +122,19 @@ def main(argv=None):
     if any(value is not None for value in costs) and any(value is None for value in costs):
         parser.error("provide all three cost options together")
     try:
-        result = compare(read_document(args.baseline), read_document(args.candidate),
-                         args.max_regressions, args.max_pass_rate_drop)
+        baseline = read_document(args.baseline)
+        candidate = read_document(args.candidate)
+        trace_digests = None
+        result = compare(baseline, candidate, args.max_regressions, args.max_pass_rate_drop)
         if args.baseline_traces:
-            result["trace_comparison"] = compare_traces(
-                list(read_jsonl(args.baseline_traces)), list(read_jsonl(args.candidate_traces)))
+            baseline_spans = list(read_jsonl(args.baseline_traces))
+            candidate_spans = list(read_jsonl(args.candidate_traces))
+            result["trace_comparison"] = compare_traces(baseline_spans, candidate_spans)
+            if args.review_evidence:
+                trace_digests = {
+                    "baseline": fingerprint([span.to_dict() for span in baseline_spans]),
+                    "candidate": fingerprint([span.to_dict() for span in candidate_spans]),
+                }
             if args.max_p95_increase_ms is not None:
                 delta = result["trace_comparison"]["delta"]["trace_latency_p95_ms"]
                 result["gates"]["max_p95_increase_ms"] = args.max_p95_increase_ms
@@ -135,6 +145,9 @@ def main(argv=None):
             result["passed"] = result["passed"] and result["cost_comparison"]["passed"]
         if evidence is not None:
             result["regression_profile"] = evidence
+        if args.review_evidence:
+            result = attach_evidence(result, baseline, candidate, trace_digests,
+                                     costs if costs[0] is not None else None)
         content = json.dumps(result, indent=2, allow_nan=False) + "\n"
         if args.output:
             args.output.write_text(content, encoding="utf-8")
