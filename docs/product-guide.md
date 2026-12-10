@@ -24,7 +24,7 @@ Reference material: [Case study](case-study.md), README CLI references and `test
 | Edition | Scope | Status and required evidence |
 |---|---|---|
 | Community | Existing documented core | Available from repository; follow current version and limitations |
-| Pro | Exact-decimal cost regression helper; Integrated quality, latency and cost gates with repeatable export | First capability available as public preview; remaining work requires documented interface, positive/negative regression tests, clean-install verification and versioned export |
+| Pro | Integrated quality, latency and explicit cost gates; repeatable export workflow | First capability available as public preview; remaining work requires documented interface, positive/negative regression tests, clean-install verification and versioned export |
 | Team | Shared evaluation datasets, versioned configurations and review history | Planned; demonstrate two authorized users, denied cross-scope access, configuration versioning and conflict behavior |
 | Enterprise | Access-controlled collection, retention, redaction, external audit and operational security validation | Planned; threat model, least privilege, retention/recovery tests, independent review and support terms required |
 | Commercial/OEM | Separately negotiated support, integration or future proprietary add-ons | Not offered; ownership, dependency review and written agreement required |
@@ -44,3 +44,7 @@ The existing MIT license continues to apply to the public code and its existing 
 - [ ] Record ownership and third-party notices; obtain maintainer approval of any commercial terms.
 - [ ] Publish versioned package, reproducible setup, migration/rollback notes and support/security contact process.
 - [ ] Independently review release; do not market unfinished features as available.
+
+## Integrated cost gate preview
+
+Use `traceweaver-compare baseline.json candidate.json --baseline-cost-usd 0.10 --candidate-cost-usd 0.30 --max-cost-increase-usd 0.20`. All three explicit decimal strings are required together. The cost gate is combined with evaluation/latency gates, returning 1 on regression, 2 on invalid inputs and 0 on pass. Costs must describe equivalent workloads; no token prices are inferred. The public preview is not a paid entitlement.
