@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 
 from .analyze import analyze_spans
+from .budgets import cost_budget
 from .evaluation import GRADERS, _index, read_document
 from .ingest import read_jsonl
 
@@ -81,6 +82,9 @@ def main(argv=None):
     parser.add_argument("--baseline-traces", type=Path)
     parser.add_argument("--candidate-traces", type=Path)
     parser.add_argument("--max-p95-increase-ms", type=float)
+    parser.add_argument("--baseline-cost-usd")
+    parser.add_argument("--candidate-cost-usd")
+    parser.add_argument("--max-cost-increase-usd")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args(argv)
     if bool(args.baseline_traces) != bool(args.candidate_traces):
@@ -90,6 +94,9 @@ def main(argv=None):
         or args.max_p95_increase_ms < 0
     ):
         parser.error("p95 gate requires both trace captures and a finite nonnegative limit")
+    costs = (args.baseline_cost_usd, args.candidate_cost_usd, args.max_cost_increase_usd)
+    if any(value is not None for value in costs) and any(value is None for value in costs):
+        parser.error("provide all three cost options together")
     try:
         result = compare(read_document(args.baseline), read_document(args.candidate),
                          args.max_regressions, args.max_pass_rate_drop)
@@ -100,6 +107,10 @@ def main(argv=None):
                 delta = result["trace_comparison"]["delta"]["trace_latency_p95_ms"]
                 result["gates"]["max_p95_increase_ms"] = args.max_p95_increase_ms
                 result["passed"] = result["passed"] and delta <= args.max_p95_increase_ms
+        if costs[0] is not None:
+            result["cost_comparison"] = cost_budget(*costs)
+            result["gates"]["max_cost_increase_usd"] = costs[2]
+            result["passed"] = result["passed"] and result["cost_comparison"]["passed"]
         content = json.dumps(result, indent=2, allow_nan=False) + "\n"
         if args.output:
             args.output.write_text(content, encoding="utf-8")
