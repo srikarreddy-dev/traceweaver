@@ -46,3 +46,20 @@ def test_cli_failure_writes_report(tmp_path):
     b.write_text(json.dumps(candidate), encoding="utf-8")
     assert main([str(a), str(b), "--output", str(out)]) == 1
     assert json.loads(out.read_text(encoding="utf-8"))["regressions"] == ["a"]
+
+
+def test_cli_cost_gate(tmp_path):
+    baseline, _ = reports()
+    a, b, out = (tmp_path / name for name in ("a.json", "b.json", "out.json"))
+    for path in (a, b):
+        path.write_text(json.dumps(baseline), encoding="utf-8")
+    args = [str(a), str(b), "--output", str(out), "--baseline-cost-usd", "0.10",
+            "--candidate-cost-usd", "0.30", "--max-cost-increase-usd"]
+    assert main(args + ["0.20"]) == 0
+    assert main(args + ["0.19"]) == 1
+    result = json.loads(out.read_text(encoding="utf-8"))
+    assert result["cost_comparison"]["delta"] == "0.20"
+    assert not result["passed"]
+    with pytest.raises(SystemExit) as exc:
+        main([str(a), str(b), "--baseline-cost-usd", "0.10"])
+    assert exc.value.code == 2

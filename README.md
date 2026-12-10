@@ -1,5 +1,7 @@
 # TraceWeaver
 
+[Product guide and edition roadmap](docs/product-guide.md) — current features, usage, limits and planned commercial tiers.
+
 [![CI](https://github.com/srikarreddy-dev/traceweaver/actions/workflows/ci.yml/badge.svg)](https://github.com/srikarreddy-dev/traceweaver/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
