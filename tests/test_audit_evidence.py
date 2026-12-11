@@ -22,3 +22,10 @@ def test_comparison_evidence(tmp_path, capsys):
     assert verify_evidence(result, digest)
     result["passed"] = True
     assert not verify_evidence(result, digest)
+
+
+def test_malformed_evidence_fails_closed():
+    assert not verify_evidence({"evidence_sha256": "x", "bad": float("nan")}, "x")
+    cyclic = {"evidence_sha256": "x"}
+    cyclic["cycle"] = cyclic
+    assert not verify_evidence(cyclic, "x")

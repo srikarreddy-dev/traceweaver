@@ -24,4 +24,7 @@ def verify_evidence(report, expected_sha256):
     if not isinstance(report, dict) or "evidence_sha256" not in report:
         return False
     body = {key: value for key, value in report.items() if key != "evidence_sha256"}
-    return report["evidence_sha256"] == expected_sha256 == fingerprint(body)
+    try:
+        return report["evidence_sha256"] == expected_sha256 == fingerprint(body)
+    except (TypeError, ValueError, RecursionError, UnicodeError):
+        return False
