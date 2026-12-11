@@ -42,3 +42,14 @@ def test_cli_gate(tmp_path):
     outputs.write_text("[]", encoding="utf-8")
     assert main([str(cases), str(outputs), "--output", str(report), "--require-all"]) == 1
     assert json.loads(report.read_text(encoding="utf-8"))["summary"]["missing"] == 3
+
+
+def test_duplicate_json_keys_are_rejected(tmp_path):
+    from traceweaver.evaluation import read_document
+
+    path = tmp_path / "duplicate.json"
+    path.write_text('{"x":1,"x":2}', encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate"):
+        read_document(path)
+    report = evaluate(CASES, [{"id": "c", "actual": '{"a":0,"a":1,"b":true}'}])
+    assert report["summary"]["passed"] == 0

@@ -60,3 +60,7 @@ Add `--review-evidence` to `traceweaver-compare`. Reports include canonical JSON
 ## Release source inventory
 
 Run `python3 tools/release_inventory.py > /tmp/source-inventory.json` from a clean repository root and `python3 tools/release_inventory.py --verify /tmp/source-inventory.json` against the same revision. CI tests the inventory tool and archives a bounded, deterministic manifest of tracked regular files, Git blob IDs and SHA-256 hashes of checkout bytes. Dirty tracked files and unsupported file types fail closed; untracked files are intentionally excluded. This requires a trusted checkout with no concurrent writer, and line-ending conversion can change hashes. It is a source inventory, not a dependency SBOM, signed provenance, reproducible binary build or security certification. Retain the manifest independently.
+
+## Strict evaluation input validation
+
+Evaluation JSON files now reject duplicate object keys. The JSON-equality grader treats duplicate-key model output as a failed case rather than accepting the last value. Comparison reports require an integer schema version and scores, valid labels, and summary counts/rate consistent with the case rows. Invalid inputs fail rather than producing a gate decision. This validates report consistency, not the truth of claimed evaluation results or the identity of their producer.

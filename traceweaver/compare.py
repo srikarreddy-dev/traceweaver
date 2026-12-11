@@ -16,19 +16,33 @@ from .regression_profile import load_profile
 
 
 def _validated(report):
-    if report.get("schema_version") != 1:
+    if not isinstance(report, dict) or type(report.get("schema_version")) is not int or report["schema_version"] != 1:
         raise ValueError("unsupported evaluation report schema")
     digest = report.get("dataset_sha256")
     if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
         raise ValueError("invalid dataset fingerprint")
+    label = report.get("label")
+    if not isinstance(label, str) or not label.strip() or len(label) > 128:
+        raise ValueError("invalid report label")
     rows = _index(report["cases"], "id")
     if not rows:
         raise ValueError("evaluation report has no cases")
     for row in rows.values():
         if row["status"] not in {"pass", "fail", "missing"} or row["grader"] not in GRADERS:
             raise ValueError("invalid evaluation row")
-        if row["score"] != int(row["status"] == "pass"):
+        if type(row["score"]) is not int or row["score"] != int(row["status"] == "pass"):
             raise ValueError("inconsistent case score")
+    counts = {status: sum(row["status"] == status for row in rows.values())
+              for status in ("pass", "fail", "missing")}
+    summary = report.get("summary")
+    expected = {"cases": len(rows), "passed": counts["pass"], "failed": counts["fail"],
+                "missing": counts["missing"], "pass_rate": counts["pass"] / len(rows)}
+    if not isinstance(summary, dict) or summary != expected:
+        raise ValueError("inconsistent evaluation summary")
+    if any(type(summary[key]) is not int for key in ("cases", "passed", "failed", "missing")):
+        raise ValueError("invalid summary counts")
+    if type(summary["pass_rate"]) not in (int, float):
+        raise ValueError("invalid pass rate")
     return rows
 
 
