@@ -17,7 +17,16 @@ def read_document(path: Path):
         raw = handle.read(MAX_DOCUMENT_BYTES + 1)
     if len(raw) > MAX_DOCUMENT_BYTES:
         raise ValueError("JSON document exceeds 10 MiB")
-    return json.loads(raw, parse_constant=_reject_constant)
+    return json.loads(raw, parse_constant=_reject_constant, object_pairs_hook=_unique)
+
+
+def _unique(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON object key")
+        result[key] = value
+    return result
 
 
 def _reject_constant(value):
@@ -68,7 +77,7 @@ def _grade(case, actual: str) -> bool:
     if case["grader"] == "contains":
         return expected in actual
     try:
-        return canonical(json.loads(actual, parse_constant=_reject_constant)) == canonical(expected)
+        return canonical(json.loads(actual, parse_constant=_reject_constant, object_pairs_hook=_unique)) == canonical(expected)
     except (ValueError, TypeError, RecursionError):
         return False
 

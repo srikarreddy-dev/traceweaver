@@ -63,3 +63,18 @@ def test_cli_cost_gate(tmp_path):
     with pytest.raises(SystemExit) as exc:
         main([str(a), str(b), "--baseline-cost-usd", "0.10"])
     assert exc.value.code == 2
+
+
+def test_inconsistent_reports_fail_closed():
+    baseline, candidate = reports()
+    candidate["summary"]["passed"] = 2
+    with pytest.raises(ValueError, match="summary"):
+        compare(baseline, candidate)
+    baseline, candidate = reports()
+    candidate["cases"][0]["score"] = False
+    with pytest.raises(ValueError, match="score"):
+        compare(baseline, candidate)
+    baseline, candidate = reports()
+    candidate["schema_version"] = True
+    with pytest.raises(ValueError, match="schema"):
+        compare(baseline, candidate)
